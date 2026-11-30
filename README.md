@@ -25,8 +25,9 @@ https://github.com/user-attachments/assets/fe39e095-af2c-4ec9-b68d-a8ba97e505ab
 > ## 🎉 LingBot-Map 2.0 Geometric Streaming Base Model is now available!
 >
 >
-> **👉 Please try our latest model:**
+> **👉 Please try our latest model and demo:**
 > **https://github.com/Robbyant/lingbot-map-v2**
+> **https://huggingface.co/spaces/robbyant/lingbot-v2-space**
 >
 >
 
