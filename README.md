@@ -28,8 +28,12 @@ https://github.com/user-attachments/assets/fe39e095-af2c-4ec9-b68d-a8ba97e505ab
 > **👉 Please try our latest model and demo:**
 > **https://github.com/Robbyant/lingbot-map-v2**
 > **https://huggingface.co/spaces/robbyant/lingbot-v2-space**
->
->
+> 
+> ## 🎉 Map2SLAM (Real-Time SLAM built on LingBot-Map):
+> **Schedules frozen `robbyant/lingbot-map` to track the present and re-observe the past for real-time SLAM with revisable state (loop closure & global consistency), encoding each image
+only once.**
+> **Repo: https://github.com/robbyant-research/Map2SLAM**
+> **Paper: https://arxiv.org/abs/2611.11169 | Project Page: https://robbyant-research.github.io/Map2SLAM/**
 
 -----
 
@@ -70,7 +74,7 @@ LingBot-Map has focused on:
 ---
 
 ## 📰 News
-
+- **2026-11-27** — Release [Lingbot Map 2.0 base streaming model](https://github.com/Robbyant/lingbot-map-v2) and [Map2SLAM](https://github.com/robbyant-research/Map2SLAM) system.
 - **2026-06-28** — Fixed an SDPA KV cache bug. **The SDPA backend now performs better on long sequences**. We still recommend the FlashInfer backend for the best performance.
 - **2026-05-25** — 📊 **Evaluation benchmark released**. We released the evaluation scripts for KITTI and Oxford Spires — see [benchmark/](benchmark/) for the pipeline, and run [`preprocess/oxford.py`](preprocess/oxford.py) to prepare Oxford Spires data before evaluation.
 - **2026-04-29** — 📹 **Long-video demo released**. We released a very-long-video example (~25 000 frames, 13-minute indoor walkthrough) rendered with the offline pipeline — see [Worked Example](#worked-example--long-indoor-walkthrough-25-000-frames-13-minutes) for the command, flag rationale, and rendered output.
