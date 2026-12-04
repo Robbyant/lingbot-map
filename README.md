@@ -29,11 +29,9 @@ https://github.com/user-attachments/assets/fe39e095-af2c-4ec9-b68d-a8ba97e505ab
 > **https://github.com/Robbyant/lingbot-map-v2**
 > **https://huggingface.co/spaces/robbyant/lingbot-v2-space**
 > 
-> ## 🎉 Map2SLAM (Real-Time SLAM built on LingBot-Map):
-> **Schedules frozen `robbyant/lingbot-map` to track the present and re-observe the past for real-time SLAM with revisable state (loop closure & global consistency), encoding each image
-only once.**
-> **Repo: https://github.com/robbyant-research/Map2SLAM**
-> **Paper: https://arxiv.org/abs/2611.11169 | Project Page: https://robbyant-research.github.io/Map2SLAM/**
+> ## 🎉 Map2SLAM (Real-Time SLAM built on LingBot-Map) is now available!
+> **👉 Please try our latest slam system:**
+> **https://github.com/robbyant-research/Map2SLAM**
 
 -----
 
