@@ -86,11 +86,11 @@ def depth_to_point_cloud(
     if confidence is not None:
         conf_values = confidence.reshape(-1).astype(np.float32)
 
-    # Build valid mask from depth
+    # Build valid mask from depth.  Invalid depth values are filtered even
+    # when an explicit mask is supplied, as promised by the docstring.
+    valid = (z.reshape(-1) > 0) & np.isfinite(z.reshape(-1))
     if mask is not None:
-        valid = mask.reshape(-1) > 0
-    else:
-        valid = (z.reshape(-1) > 0) & np.isfinite(z.reshape(-1))
+        valid = valid & (mask.reshape(-1) > 0)
 
     # Apply confidence percentile filtering if provided
     if confidence is not None and confidence_percentile > 0.0:
