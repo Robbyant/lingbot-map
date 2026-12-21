@@ -41,6 +41,7 @@ Usage:
 """
 
 import argparse
+import contextlib
 import re
 import zipfile
 from pathlib import Path
@@ -536,9 +537,11 @@ def process_scene(
     if not gt_tum.exists():
         return f"no gt-tum.txt at {gt_tum}"
 
-    images_zip = seq_dir / "raw" / "images.zip"
-    if not images_zip.exists():
-        return f"no images.zip at {images_zip}"
+    raw_dir   = seq_dir / "raw"
+    images_zip = raw_dir / "images.zip"
+    cam0_dir   = raw_dir / "cam0"
+    if not images_zip.exists() and not cam0_dir.is_dir():
+        return f"no images.zip nor cam0/ at {raw_dir}"
 
     tls_path = None
     if not images_only:
@@ -602,24 +605,41 @@ def process_scene(
     skip_pose    = 0
     skip_other   = 0
 
-    with zipfile.ZipFile(images_zip, "r") as zf:
-        cam0_names = sorted(
-            n for n in zf.namelist()
-            if n.startswith("cam0/") and n.lower().endswith(".jpg")
-        )
-        print(f"  cam0 images in zip: {len(cam0_names)}")
+    with contextlib.ExitStack() as stack:
+        if images_zip.exists():
+            zf = stack.enter_context(zipfile.ZipFile(images_zip, "r"))
+            cam0_names = sorted(
+                n for n in zf.namelist()
+                if n.startswith("cam0/") and n.lower().endswith(".jpg")
+            )
+            print(f"  cam0 images in zip: {len(cam0_names)}")
+            frame_sources = [(Path(n).stem, n) for n in cam0_names]
+
+            def read_frame(source):
+                arr = np.frombuffer(zf.read(source), dtype=np.uint8)
+                return cv2.imdecode(arr, cv2.IMREAD_COLOR)
+        else:
+            # The dataset release ships cam0/ extracted for some sequences.
+            cam0_files = sorted(
+                (p for p in cam0_dir.glob("*.jpg") if p.is_file()),
+                key=lambda p: p.stem,
+            )
+            print(f"  cam0 images in directory: {len(cam0_files)}")
+            frame_sources = [(p.stem, p) for p in cam0_files]
+
+            def read_frame(source):
+                return cv2.imread(str(source), cv2.IMREAD_COLOR)
 
         if max_frames > 0:
-            cam0_names = cam0_names[:max_frames]
-            print(f"  max_frames={max_frames}: using first {len(cam0_names)} frames")
+            frame_sources = frame_sources[:max_frames]
+            print(f"  max_frames={max_frames}: using first {len(frame_sources)} frames")
 
         if debug:
-            cam0_names = cam0_names[::debug_stride][:debug_frames]
-            print(f"  [debug] selected {len(cam0_names)} frames "
+            frame_sources = frame_sources[::debug_stride][:debug_frames]
+            print(f"  [debug] selected {len(frame_sources)} frames "
                   f"(stride={debug_stride}, max={debug_frames})")
 
-        for name in tqdm(cam0_names, desc=seq_name, unit="frame"):
-            stem  = Path(name).stem
+        for stem, source in tqdm(frame_sources, desc=seq_name, unit="frame"):
             t_img = float(stem)
 
             t_idx, _ = find_nearest(t_img, traj_ts, max_time_gap)
@@ -628,9 +648,7 @@ def process_scene(
                 continue
 
             # Decode & rectify
-            raw_bytes = zf.read(name)
-            arr       = np.frombuffer(raw_bytes, dtype=np.uint8)
-            img       = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+            img = read_frame(source)
             if img is None:
                 skip_other += 1
                 continue
