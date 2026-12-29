@@ -392,13 +392,22 @@ pip install --index-url https://pypi.org/simple \
 sudo apt install ffmpeg    # or: brew install ffmpeg
 ```
 
-**4. CUDA extensions** (required before first run)
+**4. CUDA extensions** (required for video rendering)
 
 ```bash
 cd demo_render/render_cuda_ext && python setup.py build_ext --inplace && cd ../..
 ```
 
 This builds `voxel_morton_ext` and `frustum_cull_ext` in place — both are imported by `rgbd_render` for GPU voxelization and frustum culling.
+
+To export a GLB from saved predictions without rendering a video, use
+`--no_render --save_glb`. This skips the two CUDA extensions. Pass either
+a single NPZ file or a directory of per-frame NPZ files:
+
+```bash
+python demo_render/batch_demo.py --load_predictions /path/to/predictions \
+    --output_folder out --no_render --save_glb
+```
 
 ### Worked Example — long indoor walkthrough (~25 000 frames, 13 minutes)
 
